@@ -135,7 +135,7 @@
 
           if (watchdogTimer > 12) // no serial comms received for more than 12*LOOP_TIME
           {
-            // then activate all relays, taking into consideration whether the relays are inverted or not.
+            // Section outputs are de-energized by writeConfiguredOutput, leaving NO valves open.
             if (aogConfig.isRelayActiveHigh) {
                 relayLo = 255;
                 relayHi = 255;
@@ -336,6 +336,16 @@
       }
   }
 
+  void writeConfiguredOutput(uint8_t outputPin, uint8_t function)
+  {
+      if (function == 0 || function > sizeof(relayState)) return;
+
+      uint8_t state = relayState[function - 1];
+      if (function <= 16) state = !state;
+
+      digitalWrite(outputPin, state);
+  }
+
   void SetRelays(void)
   {
       //pin, rate, duration  130 pp meter, 3.6 kmh = 1 m/sec or gpsSpeed * 130/3.6 or gpsSpeed * 36.1111
@@ -375,18 +385,18 @@
         * then we use digitalWrite to set the pin to what we need, in this example the 13th digital pin.
         *
         */
-      if (pin[0]) digitalWrite(13, relayState[pin[0]-1]);
-      if (pin[1]) digitalWrite(5, relayState[pin[1]-1]);
-      if (pin[2]) digitalWrite(6, relayState[pin[2]-1]);
-      if (pin[3]) digitalWrite(7, relayState[pin[3]-1]);
+      writeConfiguredOutput(13, pin[0]);
+      writeConfiguredOutput(5, pin[1]);
+      writeConfiguredOutput(6, pin[2]);
+      writeConfiguredOutput(7, pin[3]);
 
-      if (pin[4]) digitalWrite(8, relayState[pin[4]-1]);
-      if (pin[5]) digitalWrite(9, relayState[pin[5]-1]);
-      if (pin[6]) digitalWrite(10, relayState[pin[6]-1]);
-      if (pin[7]) digitalWrite(11, relayState[pin[7]-1]);
+      writeConfiguredOutput(8, pin[4]);
+      writeConfiguredOutput(9, pin[5]);
+      writeConfiguredOutput(10, pin[6]);
+      writeConfiguredOutput(11, pin[7]);
 
-      if (pin[8]) digitalWrite(12, relayState[pin[8]-1]);
-      if (pin[9]) digitalWrite(4, relayState[pin[9]-1]);
+      writeConfiguredOutput(12, pin[8]);
+      writeConfiguredOutput(4, pin[9]);
 
       //if (pin[10]) digitalWrite(IO#Here, relayState[pin[10]-1]);
       //if (pin[11]) digitalWrite(IO#Here, relayState[pin[11]-1]);
